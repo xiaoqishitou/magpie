@@ -325,6 +325,17 @@ func targetOf(a *agent.Agent) *Target {
 		t.Instructions = filepath.Join(d, "copilot-instructions.md")
 		t.MCP = &mcpFile{Path: filepath.Join(d, "mcp-config.json"), Format: fmtCopilot}
 		t.Skills = filepath.Join(d, "skills")
+	case "copilot-visualstudio":
+		// Visual Studio 2026's Copilot reads agent skills from the user
+		// profile's .copilot, .claude and .agents folders
+		// (CopilotAgentSkillsPaths.GetPathsAsync, UserFolderNames, 18.11),
+		// as VS Code's does; its MCP servers and instructions are Visual
+		// Studio's own settings, not a file magpie knows. So its own
+		// folder is the one to give it, and Claude Code's and the shared
+		// one it reads besides.
+		d := filepath.Join(h, ".copilot")
+		t.Skills = filepath.Join(d, "skills")
+		t.SkillsAlso = []string{"claude"}
 	case "crush":
 		// Crush reads CRUSH.md from its config folder, ~/.config/crush on
 		// Windows too since Crush 0.14; the crush.json magpie edits there is
@@ -1173,8 +1184,10 @@ func takesCopies(id string) bool { return id == "trae-cn" }
 // Pi from after Pi 0.54 (its oldest on npm is 0.74.0), reads it as Pi
 // does (core/package-manager.js, userAgentsSkillsDir, @code-yeongyu/senpi
 // 2026.5.13). ZCode reads it beside ~/.zcode/skills (#4987). mu is Pi
-// 1.4.0 (core/package-manager.ts, qybaihe/mu b71cd18).
-var readsShared = []string{"codex", "gemini", "opencode", "deveco", "crush", "dsh", "ds-bot", "commandcode", "devin", "droid", "cline", "grok", "kigi", "grok-app", "fx", "alma", "kimi", "omo", "zcode", "mu"}
+// 1.4.0 (core/package-manager.ts, qybaihe/mu b71cd18). Visual Studio
+// 2026's Copilot reads it with ~/.copilot/skills and ~/.claude/skills
+// (CopilotAgentSkillsPaths.UserFolderNames, 18.11).
+var readsShared = []string{"codex", "gemini", "opencode", "deveco", "crush", "dsh", "ds-bot", "commandcode", "devin", "droid", "cline", "grok", "kigi", "grok-app", "fx", "alma", "kimi", "omo", "zcode", "mu", "copilot-visualstudio"}
 
 // Pi reads ~/.agents/skills from 0.54.0 (2026-02-19, its CHANGELOG: "Added
 // default skill auto-discovery for .agents/skills locations … global

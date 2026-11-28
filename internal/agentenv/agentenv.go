@@ -37,6 +37,9 @@ var Vars = []string{
 	"CLAUDE_CODE_GIT_BASH_PATH",
 	// Zed, or a fork of it that keeps its settings (ZedG)
 	"MAGPIE_ZED_BIN", "MAGPIE_ZED_CONFIG_DIR", "MAGPIE_ZED_PROCESS_NAMES",
+	// Visual Studio, whose Copilot keeps its custom endpoints in
+	// %LOCALAPPDATA%; names an install or its Copilot extension folder
+	"MAGPIE_VISUALSTUDIO_DIR",
 	// Codex's state database, when it is kept apart from CODEX_HOME
 	"CODEX_SQLITE_HOME",
 	// Gemini CLI's session/config home

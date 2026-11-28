@@ -417,6 +417,26 @@ func TestGrokAppInstructions(t *testing.T) {
 	}
 }
 
+// Visual Studio 2026's Copilot reads agent skills from the user profile's
+// .copilot, .claude and .agents folders, as VS Code's Copilot does
+// (CopilotAgentSkillsPaths.UserFolderNames, 18.11): its own target is
+// ~/.copilot/skills, and it reads Claude Code's and the shared folder
+// besides. Its MCP servers and instructions are Visual Studio's own
+// settings, not a file magpie knows, so there is no target for those.
+func TestCopilotVisualStudioSkills(t *testing.T) {
+	h := sandbox(t)
+	tg := targetByID("copilot-visualstudio")
+	if tg == nil || tg.Skills != filepath.Join(h, ".copilot", "skills") || !slices.Contains(tg.SkillsAlso, "claude") {
+		t.Fatalf("Copilot (Visual Studio) library places: %+v", tg)
+	}
+	if tg.Instructions != "" || tg.MCP != nil {
+		t.Fatalf("Copilot (Visual Studio) given a file Visual Studio doesn't read: %+v", tg)
+	}
+	if !slices.Contains(readsShared, "copilot-visualstudio") {
+		t.Fatal("Copilot (Visual Studio) doesn't read ~/.agents/skills")
+	}
+}
+
 // Pi and OmO's engine (senpi, a fork of Pi) read AGENTS.override.md in
 // their agent folder when it is there, else the first there is of
 // AGENTS.md, AGENTS.MD, CLAUDE.md and CLAUDE.MD, so a user's own CLAUDE.md

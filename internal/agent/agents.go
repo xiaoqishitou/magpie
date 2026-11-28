@@ -349,6 +349,7 @@ func onMachineAll(home, cfg string) []*Agent {
 		vscodium(home, cfg),
 		zooCode(home, cfg),
 		copilotJetBrains(home),
+		copilotVisualStudio(home),
 		air(home, cfg),
 		airIDE(home, cfg),
 		copilot(home, cfg),
