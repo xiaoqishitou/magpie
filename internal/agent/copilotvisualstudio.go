@@ -23,11 +23,14 @@ package agent
 // with IsApiKeyAvailable false sends no Authorization header at all. That
 // suits magpie: its gateway listens on loopback only and takes a request
 // there without a key, so no proxy stands between Visual Studio and it.
-// The file itself keeps no key to write; a model's CustomURL is what the
-// chat sends to, and magpie lists every model at the gateway's
-// /v1/chat/completions with tool calling on (Copilot's agent mode lists
-// only models that call tools). The gateway knows the requests by their
-// User-Agent, as it does for any agent whose key it isn't given.
+// The file itself keeps no key to write; a model's CustomURL is the base
+// the chat appends /chat/completions to (and /models, when Manage Models
+// lists a provider's models: a real 18.12 wrote http://127.0.0.1:8944/v1
+// and its proxy logged POST /v1/chat/completions), so magpie writes the
+// gateway's /v1, not the completions URL VS Code's file takes. Every
+// magpie model is listed there with tool calling on (Copilot's agent mode
+// lists only models that call tools). The gateway knows the requests by
+// their User-Agent, as it does for any agent whose key it isn't given.
 //
 // The user's other providers stay as they are. One named openai-compatible
 // that was there before magpie is stashed whole and put back on Disconnect,
@@ -219,32 +222,35 @@ func copilotVisualStudioAt(path string, installed func() bool) *Agent {
 	}, path)
 }
 
+// copilotVSBase is what a provider's CustomURL holds: the gateway's /v1,
+// the base Visual Studio appends /chat/completions and /models to.
+func copilotVSBase() string { return gatewayV1() }
+
 // copilotVSReach is where magpie's provider sends: the gateway, or the
 // address a proxy in front of it gives the gateway's path. Visual Studio's
-// CustomURL is the gateway's Chat Completions URL, so a company's reverse
-// proxy (https://ai.corp.example/magpie/v1/chat/completions, #1985) or a
-// compliance proxy on this machine (http://127.0.0.1:8788/<route>/v1/
-// chat/completions) keeps its own path in front of it, and a
-// billion-context lane names the gateway at the end of its path. Either is
-// magpie still: the chain needs no probe, another address is asked once, in
-// the background, as every agent's is (zedReach).
+// CustomURL is the gateway's /v1, so a company's reverse proxy
+// (https://ai.corp.example/magpie/v1, #1985) or a compliance proxy on this
+// machine (http://127.0.0.1:8788/<route>/v1) keeps its own path in front of
+// it, and a billion-context lane names the gateway at the end of its path.
+// Either is magpie still: the chain needs no probe, another address is
+// asked once, in the background, as every agent's is (zedReach).
 func copilotVSReach(path string) string {
 	raw, _ := edit.GetJSONItem(path, copilotVSWhere)
 	u := gjson.Parse(raw).Get("CustomURL").String()
-	if u == "" || u == vscodeURL() {
-		return vscodeURL()
+	if u == "" || u == copilotVSBase() {
+		return copilotVSBase()
 	}
 	// a chain names the gateway at the end of its path: sure without asking
-	if surelyMagpie(u, vscodeURL()) {
+	if surelyMagpie(u, copilotVSBase()) {
 		return u
 	}
-	if base, ok := proxyBase(u, vscodeURL()); ok {
+	if base, ok := proxyBase(u, copilotVSBase()); ok {
 		magpieAsked(base)
-		if surelyMagpie(u, vscodeURL()) {
+		if surelyMagpie(u, copilotVSBase()) {
 			return u
 		}
 	}
-	return vscodeURL()
+	return copilotVSBase()
 }
 
 // copilotVSOurs says the provider raw is magpie's at url: its ReferenceId

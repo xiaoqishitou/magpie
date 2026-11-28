@@ -122,7 +122,7 @@ func TestCopilotVisualStudio(t *testing.T) {
 		}
 		found = true
 		if m.Get("ProviderName").String() != copilotVSProvider ||
-			m.Get("CustomURL").String() != vscodeURL() ||
+			m.Get("CustomURL").String() != copilotVSBase() ||
 			m.Get("WireApi").String() != "Completions" ||
 			!m.Get("IsCustom").Bool() || !m.Get("IsToolCallingEnabled").Bool() ||
 			!m.Get("IsSelected").Bool() ||
